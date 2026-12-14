@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSA kırıldı mı?</title>
+<meta name="claude:search" content="Yapay zekânın RSA şifrelemesini kırıp kıramadığını anlatan 14 slaytlık etkileşimli Türkçe sunum. RSA matematiği için küçük bir hesaplayıcı, çarpanlara ayırma denemesi ve bit uzunluğu kaydırıcısı içerir. Açık ve koyu tema, ok tuşlarıyla ve kaydırarak gezinme.">
+<style>
+:root{--bg:#f3f1ec;--bg2:#e7e3d9;--tx:#16213a;--mu:#51607f;--ac:#1f4fb4;--br:#a8641a;--cd:#fffdf8;--bd:#cfc8b8;--ok:#1f7a45;--wn:#a8641a;--no:#b3261e;--tint:#e9eefb;--ink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a33;--bg2:#13264b;--tx:#e9eefb;--mu:#a3b3d6;--ac:#7fa8ff;--br:#e8b25c;--cd:#142850;--bd:#2c4272;--ok:#6fd49a;--wn:#e8b25c;--no:#ff8a80;--tint:#183160;--ink:#0d1a33}}
+:root[data-theme="dark"]{--bg:#0d1a33;--bg2:#13264b;--tx:#e9eefb;--mu:#a3b3d6;--ac:#7fa8ff;--br:#e8b25c;--cd:#142850;--bd:#2c4272;--ok:#6fd49a;--wn:#e8b25c;--no:#ff8a80;--tint:#183160;--ink:#0d1a33}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:clamp(16px,1.7vw,20px)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{flex:1;min-height:0;position:relative}
+.sl{position:absolute;inset:0;overflow-y:auto;padding:clamp(20px,4vw,52px) clamp(18px,6vw,84px) 28px}
+.sl[hidden]{display:none!important}
+.in{max-width:1080px;margin:0 auto}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(46px,10vw,118px)}
+h2{font-size:clamp(28px,4.6vw,50px)}
+h3{font-size:1.05em;margin:0 0 .35em;color:var(--ac)}
+p{margin:0 0 .7em;max-width:68ch}
+.lead{font-size:1.3em;max-width:30ch;color:var(--mu)}
+.mu{color:var(--mu)}
+.g{display:grid;gap:clamp(16px,3vw,36px);grid-template-columns:repeat(auto-fit,minmax(270px,1fr));margin-top:1.1em}
+.col{border-left:3px solid var(--ac);padding-left:16px}
+.col.b{border-color:var(--br)}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:.45em}
+.nt{margin-top:1.2em;padding:12px 16px;background:var(--tint);border-radius:6px;font-weight:600}
+.nt.w{background:transparent;border:1.5px solid var(--br)}
+.stp{list-style:none;padding:0;margin:0;counter-reset:s}.stp li{counter-increment:s;padding-left:2.3em;position:relative;margin-bottom:.9em}.stp li:before{content:counter(s);position:absolute;left:0;top:.1em;width:1.6em;height:1.6em;border-radius:50%;background:var(--ac);color:var(--ink);font-weight:700;font-size:.85em;display:grid;place-items:center}.stp .fx{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--tx);font-size:1.25em;margin-bottom:.1em}.stp .ex{display:block;color:var(--tx);font-size:1.05em;line-height:1.4}.g4{grid-template-columns:1.2fr 1fr}.g6{grid-template-columns:1.75fr 1fr}.hl{color:var(--br);font-weight:700}.ln{line-height:1.85}@media(max-width:760px){.g4,.g6{grid-template-columns:1fr}}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+.tw{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:18px 20px}
+.tw .n{font-weight:700}.tw .d{font-size:.8em;color:var(--mu);margin-bottom:8px}.tw .t{font-size:1.5em;font-weight:700;line-height:1.3}
+.tl{list-style:none;padding:0;margin:0}.tl li{display:grid;grid-template-columns:7.5em 1fr;gap:10px;margin-bottom:.8em}.tl b{color:var(--br)}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:.6em 0}
+.f label{display:flex;flex-direction:column;font-size:.8em;color:var(--mu);gap:3px}
+input[type=number],input[type=text]{width:7.5em;font:inherit;padding:7px 9px;border-radius:6px;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx)}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--ac);background:var(--ac);color:var(--ink);padding:7px 14px;border-radius:6px;font-weight:600}
+button.q{background:transparent;color:var(--ac)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.out{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:12px 16px;min-height:5em;line-height:1.7}
+.out .er{color:var(--no);font-weight:600}.out .ok{color:var(--ok);font-weight:700}.out .hi{color:var(--br);font-weight:700}
+.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--ac);color:var(--ac)}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+.pill{display:inline-block;padding:1px 12px;border-radius:99px;font-weight:700;color:var(--ink);font-size:.9em}
+.bar{position:relative;height:30px;background:var(--bg2);border-radius:6px;margin:14px 0 6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ac);border-radius:6px;transition:width .15s}
+.bar u{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--br);text-decoration:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:1em 0}
+.tabs button{background:transparent;color:var(--ac)}.tabs button[aria-selected=true]{background:var(--ac);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+nav{display:flex;align-items:center;gap:10px;padding:8px clamp(12px,3vw,28px);border-top:1px solid var(--bd);background:var(--bg2)}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots button{width:12px;height:12px;padding:0;border-radius:50%;border:1.5px solid var(--ac);background:transparent}
+.dots button[aria-current=true]{background:var(--ac)}
+#cnt{min-width:3.8em;text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
+#tg{background:transparent;color:var(--mu);border-color:var(--bd);padding:5px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="m">
+
+<section class="sl"><div class="in" style="padding-top:5vh">
+<h1>RSA kırıldı mı?</h1>
+<p class="lead">Yapay zekâ, internetin en yaygın kilidini zorluyor.</p>
+<p class="mu">Bir söylenti, dört makale ve şifrelemenin geleceği.</p>
+<p style="margin-top:3em"><b>Onur Vatansever</b><br><span class="mu">Anadolu Üniversitesi · Büyük Veri Analitiği · Araştırma ödevi · Aralık 2026</span></p>
+<p class="mu" style="margin-top:1.5em">Ok tuşları, alttaki düğmeler veya parmakla kaydırarak ilerle.</p>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Bir hafta sonu internet sallandı</h2>
+<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+<div><div class="tw"><div class="n">Elon Musk</div><div class="d">X · 29 Kasım 2026, 17:40 UTC · bir gönderiye yanıt</div><div class="t">“I’ve heard this from a few people.”</div></div>
+<div class="nt w">Laboratuvar adı yok, kaynak yok, kanıt yok.</div></div>
+<ul class="tl">
+<li><b>26 Kasım</b><span>Franz Bruckhoff, öncü bir laboratuvarın RSA-2048’i kırdığı söylentisini paylaştı.</span></li>
+<li><b>29 Kasım</b><span>Musk’ın yanıtı kısa sürede yüz binlerce kez görüntülendi.</span></li>
+<li><b>30 Kasım</b><span>Anthropic dört makale yayımladı. Konu RSA değildi.</span></li>
+<li><b>2 Aralık</b><span>ABD kurumları (NSA, CISA, ONCD) resmî açıklama yaptı.</span></li></ul></div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>RSA nedir?</h2>
+<div class="g">
+<div class="col"><h3>İki anahtarlı şifreleme</h3><p>1977’de Rivest, Shamir ve Adleman geliştirdi. <b>Açık anahtarı</b> herkes bilir, <b>gizli anahtarı</b> yalnız sahibi tutar. Açık anahtarla kilitlenen veriyi yalnız gizli anahtar açar.</p></div>
+<div class="col b"><h3>Günlük hayattan</h3><p>Herkese açık kilit dağıtırsın. Herkes mesajını kutuya koyup kilidi kapatabilir, ama kutuyu yalnız anahtarın sahibi açar.</p><p>Ters yönde de çalışır: gizli anahtarla <b>imzalarsın</b>, açık anahtarla doğrularsın.</p></div></div>
+<div class="nt">Güvenliğin dayanağı: büyük bir sayıyı asal çarpanlarına ayırmanın zorluğu.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>RSA nasıl çalışır? Anahtarı üretelim</h2>
+<div class="g g4">
+<div class="col"><ol class="stp">
+<li><span class="fx">n = p · q = 61 · 53 = 3233</span><span class="ex">61 · 50 = 3050 ve 61 · 3 = 183, toplam 3233. n herkese açıktır.</span></li>
+<li><span class="fx">φ(n) = (p−1)(q−1) = 60 · 52 = 3120</span><span class="ex">Bu sayıyı yalnız p ve q’yu bilen hesaplayabilir.</span></li>
+<li><span class="fx">e = 17</span><span class="ex">3120 = 2<sup>4</sup> · 3 · 5 · 13. 17 bunlardan hiçbiri değil, yani ebob(17, 3120) = 1. Açık anahtar: (3233, 17).</span></li>
+<li><span class="fx">17 · d ≡ 1 (mod 3120)</span><span class="ex">d, sağdaki Öklid hesabıyla bulunur.</span></li></ol></div>
+<div class="col b"><h3>d’yi bulma (Öklid algoritması)</h3>
+<div class="mono ln">3120 = 183 · 17 + 9<br>17 = 1 · 9 + 8<br>9 = 1 · 8 + 1<br><span class="mu">Geriye doğru yerine koy:</span><br>1 = 9 − 8<br>&nbsp;&nbsp;= 9 − (17 − 9) = 2 · 9 − 17<br>&nbsp;&nbsp;= 2 · (3120 − 183 · 17) − 17<br>&nbsp;&nbsp;= 2 · 3120 − 367 · 17</div>
+<p style="margin-top:.7em">Yani 17 · (−367) ≡ 1. Eksi çıkmasın diye <b>d = 3120 − 367 = 2753</b>.</p>
+<p class="mono">Kontrol: 17 · 2753 = 46801 = 15 · 3120 + 1 ✓</p></div></div>
+<div class="nt">Açık anahtar: (3233, 17) · Gizli anahtar: d = 2753</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Mesajı şifreleyelim: m = 65</h2>
+<p class="mono"><b>c = m<sup>e</sup> mod n = 65<sup>17</sup> mod 3233</b></p>
+<p>17 = 16 + 1 olduğundan 65<sup>17</sup> = 65<sup>16</sup> · 65. Önce 65’i art arda kareye alırız:</p>
+<div class="mono ln" style="font-size:1.1em">65<sup>1</sup> = 65<br>65<sup>2</sup> = 4225 = 1 · 3233 + <b class="hl">992</b><br>65<sup>4</sup> = 992<sup>2</sup> = 984064 = 304 · 3233 + <b class="hl">1232</b><br>65<sup>8</sup> = 1232<sup>2</sup> = 1517824 = 469 · 3233 + <b class="hl">1547</b><br>65<sup>16</sup> = 1547<sup>2</sup> = 2393209 = 740 · 3233 + <b class="hl">789</b></div>
+<p class="mono" style="margin-top:.8em;font-size:1.1em">65<sup>17</sup> = 789 · 65 = 51285 = 15 · 3233 + <b class="hl">2790</b></p>
+<div class="nt">Şifreli mesaj: c = 2790</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Şifreyi çözelim: c = 2790</h2>
+<p class="mono"><b>m = c<sup>d</sup> mod n = 2790<sup>2753</sup> mod 3233</b> &nbsp;<span class="mu">2753 = 2048 + 512 + 128 + 64 + 1</span></p>
+<div class="g g6" style="margin-top:.6em">
+<div class="mono ln" style="font-size:.88em">2790<sup>1</sup> = <b class="hl">2790</b><br>2790<sup>2</sup> = 2790<sup>2</sup> = 7784100 = 2407 · 3233 + 2269<br>2790<sup>4</sup> = 2269<sup>2</sup> = 5148361 = 1592 · 3233 + 1425<br>2790<sup>8</sup> = 1425<sup>2</sup> = 2030625 = 628 · 3233 + 301<br>2790<sup>16</sup> = 301<sup>2</sup> = 90601 = 28 · 3233 + 77<br>2790<sup>32</sup> = 77<sup>2</sup> = 5929 = 1 · 3233 + 2696<br>2790<sup>64</sup> = 2696<sup>2</sup> = 7268416 = 2248 · 3233 + <b class="hl">632</b><br>2790<sup>128</sup> = 632<sup>2</sup> = 399424 = 123 · 3233 + <b class="hl">1765</b><br>2790<sup>256</sup> = 1765<sup>2</sup> = 3115225 = 963 · 3233 + 1846<br>2790<sup>512</sup> = 1846<sup>2</sup> = 3407716 = 1054 · 3233 + <b class="hl">134</b><br>2790<sup>1024</sup> = 134<sup>2</sup> = 17956 = 5 · 3233 + 1791<br>2790<sup>2048</sup> = 1791<sup>2</sup> = 3207681 = 992 · 3233 + <b class="hl">545</b></div>
+<div class="col b"><h3>Turuncu olanları çarp</h3><div class="mono ln" style="font-size:.88em">2790 · 632 = 1763280<br>= 545 · 3233 + 1295<br>1295 · 1765 = 2285675<br>= 706 · 3233 + 3177<br>3177 · 134 = 425718<br>= 131 · 3233 + 2195<br>2195 · 545 = 1196275<br>= 370 · 3233 + <b class="hl">65</b></div></div></div>
+<div class="nt">m = 65: ilk mesajımız geri geldi ✓</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Neden kırması bu kadar zor?</h2>
+<div class="g">
+<div class="col"><h3>Tek yönlü kapı</h3><ul><li>Çarpmak kolay: 61 × 53 = 3233.</li><li>Ters yön zor: çarpanları bulmak için deneme gerekir.</li><li>2048 bitlik bir n yaklaşık <b>617 basamaktır</b>.</li><li>Bilinen en iyi klasik yöntem: genel sayı alanı eleği.</li></ul></div>
+<div class="col b"><h3>Çarpanlara ayırmayı dene</h3>
+<div class="f"><label>n (en çok 15 basamak)<input id="nf" type="text" inputmode="numeric" value="100160063" style="width:11em"></label><button id="fb">Ayır</button></div>
+<div class="f"><button class="q" data-n="3233">3233</button><button class="q" data-n="100160063">9 basamak</button><button class="q" data-n="1000036000099">13 basamak</button><button class="q" data-n="99999640000243">14 basamak</button></div>
+<div class="out" id="fo">Bir sayı seç ve “Ayır”a bas.</div></div></div>
+<div class="nt">Her 2 basamak, deneme sayısını yaklaşık 10 kat artırır. 617 basamakta bu yaklaşık 10<sup>308</sup> denemedir.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>RSA nerelerde kullanılıyor?</h2>
+<div class="g">
+<div class="col"><h3>Web (HTTPS/TLS)</h3><p>Sitelerin sertifikaları ve kimlik doğrulaması.</p></div>
+<div class="col"><h3>Dijital imza</h3><p>Yazılım güncellemeleri, belgeler, e-imza.</p></div>
+<div class="col"><h3>Bankacılık ve ödeme</h3><p>Online bankacılık ve finansal sistemler.</p></div>
+<div class="col b"><h3>E-posta</h3><p>S/MIME ve PGP ile şifreleme ve imza.</p></div>
+<div class="col b"><h3>VPN ve SSH</h3><p>Uzaktan bağlantılarda kimlik doğrulama.</p></div>
+<div class="col b"><h3>Gömülü cihazlar</h3><p>Yıllar önce alınan cihazlarda RSA gizlice çalışıyor olabilir.</p></div></div>
+<div class="nt w">WhatsApp ve iMessage gibi büyük mesajlaşma uygulamaları RSA’ya dayanmaz.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Yapay zekâ 2026’da ne yaptı?</h2>
+<div class="g">
+<div class="col"><h3>3 Eylül, RSA-260</h3><p><b>862 bit.</b> Cognition’da Devin ajanları GPU üzerinde çalışan bir sayı alanı eleği yazıp çalıştırdı. Yaklaşık 13,5 GPU-yılı ve 400 bin dolar.</p></div>
+<div class="col"><h3>19 Eylül, RSA-896</h3><p><b>896 bit.</b> Anthropic’ten Stephen Weis, Claude ile CADO-NFS yazılımını GPU’ya taşıdı. Yaklaşık 10 günde 30 GPU-yılı. Güncel halka açık rekor.</p></div>
+<div class="col b"><h3>Başka alanlarda</h3><p>Temmuzda HAWK imza adayına saldırı yaklaşık 2<sup>64</sup>’ten 2<sup>38</sup> işleme indi. OpenSSL’deki yeni açıkların çoğu yapay zekâyla bulundu.</p></div></div>
+<div class="nt">Yapay zekâ yeni bir matematik yöntemi bulmadı, var olan yöntemi çok hızlı uyguladı.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>896 bit ile 2048 bit arasındaki uçurum</h2>
+<p>Kaydırıcıyı oynat. Turuncu çizgi, bugünkü halka açık rekoru gösterir.</p>
+<input type="range" id="rg" min="128" max="2048" step="32" value="896" aria-label="Anahtar bit uzunluğu">
+<div class="bar"><i id="rf"></i><u style="left:43.75%"></u></div>
+<div class="out" id="ro"></div>
+<div class="g"><div class="col"><h3>Rakamlarla</h3><ul><li>1994’te RSA-129 (426 bit) kırıldı.</li><li>32 yılda rekor yaklaşık 470 bit arttı.</li><li>2048 bit için hâlâ <b>1.152 bit</b> var.</li></ul></div>
+<div class="col b"><h3>Rekoru kıran isim ne dedi?</h3><p>Weis’e göre sonuç, kullanımdaki RSA-2048 anahtarlarının güvenliğini <b>etkilemiyor</b>.</p></div></div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Asıl sürpriz: hedef RSA değildi</h2>
+<div class="g">
+<div class="col"><h3>Ne yayımlandı?</h3><ul><li>30 Kasım’da kafes (lattice) kriptografisi üzerine dört teorik makale.</li><li>Bulgular henüz yayımlanmamış Claude modelleriyle bulundu.</li><li>İspatlar Lean ile biçimsel olarak doğrulandı ve GitHub’da açık.</li><li>21 kişilik bağımsız panel (CIRG) 16 Kasım’da bilgilendirildi.</li></ul></div>
+<div class="col b"><h3>Ne anlama geliyor?</h3><ul><li>Hedef, RSA’nın yerine geçecek ML-KEM ve ML-DSA standartları.</li><li>Yeni bir kuantum algoritması, ama teorik.</li><li>CIRG ölçeği “galaktik” olarak niteledi. Gerçek anahtar boyutlarında pratik değil.</li><li>Diğer üç makale, yapısız kafeslere güveni artırıyor.</li></ul></div></div>
+<div class="nt w">Söylenti “RSA kırıldı” diyordu. Makalelerde RSA geçmiyor.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Kuantum bilgisayarlar ve Shor algoritması</h2>
+<div class="g">
+<div class="col"><h3>Neden tehlikeli?</h3><ul><li>1994’te Peter Shor, kuantum bilgisayarda çarpanlara ayırmanın hızlı yapılabileceğini gösterdi.</li><li>Yeterince büyük bir kuantum bilgisayar RSA’yı ve eliptik eğrileri kırar.</li><li>Bu ana <b>Q-Day</b> denir.</li><li><b>Şimdi topla, sonra çöz:</b> şifreli veriyi bugün kaydedip yıllar sonra açmak.</li></ul></div>
+<div class="col b"><h3>NIST takvimi</h3><ul class="tl">
+<li><b>2024</b><span>ML-KEM ve ML-DSA standartları tamamlandı.</span></li>
+<li><b>Ekim 2026</b><span>NIST IR 8547 son hâline geldi.</span></li>
+<li><b>2030 sonrası</b><span>RSA, ECDSA ve EdDSA kullanımdan kaldırılır.</span></li>
+<li><b>2035 sonrası</b><span>Bu algoritmalar yasaklanır.</span></li></ul></div></div>
+<div class="nt">RSA’yı bekleyen asıl tehdit kuantum. Yapay zekâ bu takvimi hızlandırabilir.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Hükümetler ve şirketler ne dedi?</h2>
+<div class="ov"><table><tr><th style="width:7.5em">Tarih</th><th style="width:42%">Kim</th><th>Mesaj</th></tr>
+<tr><td>30 Kasım</td><td><b>CIRG</b> <span class="mu">(Kriptografi Olay İnceleme Grubu: 21 bağımsız kriptograf)</span></td><td>Saldırı mevcut NIST standartlarını tehlikeye atmıyor, ileride iyileştirilmesi bekleniyor.</td></tr>
+<tr><td>2 Aralık</td><td><b>NSA</b> <span class="mu">(ABD Ulusal Güvenlik Ajansı)</span><br><b>CISA</b> <span class="mu">(Siber Güvenlik ve Altyapı Güvenliği Ajansı)</span><br><b>ONCD</b> <span class="mu">(Beyaz Saray Ulusal Siber Direktörlüğü Ofisi)</span></td><td>Bazı şifrelemelerde zayıflıklar bulundu. RSA-2048 için kırılma gösterilmedi.</td></tr>
+<tr><td>3 Aralık</td><td><b>NIST</b> <span class="mu">(ABD Ulusal Standartlar ve Teknoloji Enstitüsü)</span></td><td>Post-kuantum standartlarına güvenini sürdürdü.</td></tr>
+<tr><td>5 Aralık</td><td><b>OpenAI ve Anthropic</b> <span class="mu">(iki büyük yapay zekâ şirketi)</span></td><td>Ortak açıklama: bulgular “acil bir tehdit değil”.</td></tr>
+<tr><td>8 Aralık</td><td><b>Anthropic</b> <span class="mu">(Claude’un geliştiricisi yapay zekâ şirketi)</span></td><td>Yaygın kriptografiye yeni saldırı geliştirmeyi kullanıcılara yasakladı.</td></tr></table></div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Tehlikede miyiz?</h2>
+<div class="ov"><table><tr><th>Risk</th><th>Seviye</th><th>Açıklama</th></tr>
+<tr><td>Yapay zekâyla RSA-2048 kırılması</td><td><span class="pill" style="background:var(--ok)">Düşük</span></td><td>Bugüne kadar hiçbir kanıt yok.</td></tr>
+<tr><td>Kodlardaki hatalar (örn. OpenSSL)</td><td><span class="pill" style="background:var(--wn)">Orta</span></td><td>Yapay zekâ açık bulmada çok hızlı. Saldırgan da kullanabilir.</td></tr>
+<tr><td>Şimdi topla, sonra çöz</td><td><span class="pill" style="background:var(--wn)">Orta</span></td><td>Yıllarca gizli kalması gereken veriler için.</td></tr>
+<tr><td>Kuantum bilgisayar (Q-Day)</td><td><span class="pill" style="background:var(--no)">Gelecek</span></td><td>RSA için asıl uzun vadeli tehdit.</td></tr>
+<tr><td>Kurumların hazırlığı</td><td><span class="pill" style="background:var(--no)">Yüksek</span></td><td>ABD’de GAO: incelenen 24 kurumun hiçbiri geçişe tam hazır değil.</td></tr></table></div>
+<div class="nt">Sıradan kullanıcı için bugünkü asıl riskler: kimlik avı, zayıf parola ve güncellenmemiş yazılım.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>Ne yapmalıyız?</h2>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="0">Kurumlar</button><button role="tab" aria-selected="false" data-t="1">Bireyler</button><button role="tab" aria-selected="false" data-t="2">Yapay zekâ savunmada</button></div>
+<div class="col" data-p="0"><ul><li>Kullanılan RSA’ları envantere al.</li><li>Post-kuantum geçişi planla ve hibrit şemaları kullan.</li><li>Algoritmayı hızlı değiştirebilecek bir altyapı kur.</li><li>Birbirinden farklı matematiğe dayanan şemaları birlikte düşün.</li></ul></div>
+<div class="col b" data-p="1" hidden><ul><li>Güncellemeleri geciktirme.</li><li>İki adımlı doğrulama veya passkey kullan.</li><li>Söylentiyi paylaşmadan önce resmî kaynaktan doğrula.</li></ul></div>
+<div class="col" data-p="2" hidden><ul><li>Açıkları saldırganlardan önce bulur.</li><li>Lean ile ispatlar kontrol edilir.</li><li>OpenAI ve Anthropic, post-kuantum geçişi 2027’nin ilk yarısına hedefledi.</li></ul></div>
+<div class="nt w">Yapay zekâ hem tehdit hem savunma: aynı araç iki taraf için de çalışıyor.</div>
+</div></section>
+
+<section class="sl" hidden><div class="in">
+<h2>RSA kırıldı mı? Hayır, henüz değil.</h2>
+<div class="g"><div class="col"><p>RSA-2048 için kırılma kanıtı yok. Halka açık rekor 896 bit.</p></div>
+<div class="col"><p>Yapay zekâ, RSA’nın halefi olan kafes şifrelemesinde teorik bir sinyal buldu.</p></div>
+<div class="col b"><p>Yapay zekâ ve kuantum, geçiş takvimini hızlandırıyor.</p></div></div>
+<p class="mu" style="margin-top:2em;font-size:.85em"><b>Kaynaklar:</b> MIT Technology Review (30 Kasım ve 1 Aralık 2026), Fortune (1 Aralık), CBS News, The Next Web, Betanews, The Register, BleepingComputer, TechCrunch (5 Aralık), Business Standard (14 Aralık), Keyfactor, Tenable, Cryptography Incident Review Group (cirg.org), NIST IR 8547, OpenAI ve Anthropic ortak açıklaması (5 Aralık 2026).</p>
+</div></section>
+</main>
+
+<nav><button id="pv" aria-label="Önceki slayt">Geri</button><div class="dots" id="dt"></div><span id="cnt"></span><button id="tg" aria-label="Temayı değiştir">Tema</button><button id="nx" aria-label="Sonraki slayt">İleri</button></nav>
+
+<script>
+const $=s=>document.querySelector(s),S=[...document.querySelectorAll('.sl')];let i=0;
+const dt=$('#dt');S.forEach((_,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','Slayt '+(k+1));b.onclick=()=>go(k);dt.appendChild(b)});
+function go(n,p){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.hidden=k!==i);[...dt.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));$('#cnt').textContent=(i+1)+' / '+S.length;$('#pv').disabled=!i;$('#nx').disabled=i===S.length-1;S[i].scrollTop=0;fit();if(p!==false){try{location.hash='s'+(i+1)}catch(e){}}}
+function fit(){const e=S[i].firstElementChild;e.style.zoom=1;let z=1;while(S[i].scrollHeight>S[i].clientHeight+1&&z>.62){z=Math.round((z-.04)*100)/100;e.style.zoom=z}}['resize','click','input'].forEach(t=>addEventListener(t,()=>setTimeout(fit,0)));$('#pv').onclick=()=>go(i-1);$('#nx').onclick=()=>go(i+1);
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0,false)};addEventListener('hashchange',fromHash);fromHash();
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(['ArrowRight','PageDown'].includes(e.key)||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
+let x0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>70&&!/INPUT/.test(e.target.tagName))go(i+(d<0?1:-1))});
+const R=document.documentElement;$('#tg').onclick=()=>{const dk=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;R.dataset.theme=dk?'light':'dark'};
+const isP=n=>{if(n<2)return false;for(let k=2;k*k<=n;k++)if(n%k===0)return false;return true};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function inv(a,m){let[r0,r1,s0,s1]=[a,m,1n,0n];while(r1){const k=r0/r1;[r0,r1]=[r1,r0-k*r1];[s0,s1]=[s1,s0-k*s1]}return((s0%m)+m)%m}
+function pw(b,x,m){let r=1n;b%=m;while(x>0n){if(x&1n)r=r*b%m;b=b*b%m;x>>=1n}return r}
+function fac(){const o=$('#fo'),t=$('#nf').value.replace(/\D/g,'');if(!t||t.length>15||+t<4){o.innerHTML='<span class="er">4 ile 15 basamak arasında bir sayı gir.</span>';return}
+const n=+t,t0=performance.now();let it=0,f=0;if(n%2===0){f=2;it=1}else for(let k=3;k*k<=n;k+=2){it++;if(n%k===0){f=k;break}}
+const ms=(performance.now()-t0).toFixed(1);o.innerHTML=f?n+' = <span class="hi">'+f+' × '+(n/f)+'</span><br>'+it.toLocaleString('tr-TR')+' deneme, '+ms+' ms':n+' asal sayı.<br>'+it.toLocaleString('tr-TR')+' deneme, '+ms+' ms'}
+$('#fb').onclick=fac;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#nf').value=b.dataset.n;fac()});
+const rg=$('#rg');function bits(){const b=+rg.value,d=Math.floor(b*Math.log10(2))+1;$('#rf').style.width=(b/2048*100)+'%';
+$('#ro').innerHTML='<b>'+b+' bit</b> ≈ '+d+' basamak<br>'+(b<=896?'<span class="ok">Halka açık olarak çarpanlarına ayrılmış aralıkta.</span>':'<span class="er">Rekorun ötesinde: bu boyutta halka açık bir kırılma yok.</span>')+'<br>2048 bite kalan: '+(2048-b)+' bit'}
+rg.oninput=bits;bits();
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)});
+</script></body></html>
